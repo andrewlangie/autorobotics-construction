@@ -1,10 +1,13 @@
+import copy
 import os
+import threading
 import time
+from collections import deque
 from datetime import datetime, timezone, timedelta
 
 import boto3
 import pandas as pd
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 
 from biomarker_runtime import LiveBiomarkerPredictor
 
@@ -50,9 +53,25 @@ latest_sample = {
 }
 
 
+# Every processed minute (not just the newest), so the dashboard can draw one point per
+# minute even though Empatica uploads ~10 minutes at a time.
+MINUTE_HISTORY_MAX = 720  # 12 hours of minutes
+minute_history = deque(maxlen=MINUTE_HISTORY_MAX)
+history_lock = threading.Lock()
+
+
 @app.route("/latest", methods=["GET"])
 def latest():
     return jsonify(latest_sample)
+
+
+@app.route("/history", methods=["GET"])
+def history():
+    """Minute samples in time order. ?since=<eda_time> returns only minutes after it."""
+    since = request.args.get("since")
+    with history_lock:
+        items = [m for m in minute_history if not since or (m.get("eda_time") or "") > since]
+    return jsonify(items)
 
 
 def make_s3_client():
@@ -392,6 +411,10 @@ def poll_loop():
                         }
                     )
                     latest_sample["predictions"] = predictor.update(latest_sample)
+                    with history_lock:
+                        if minute_history and minute_history[-1].get("participant_id") != pid:
+                            minute_history.clear()  # new wearer -> new history
+                        minute_history.append(copy.deepcopy(latest_sample))
                     last_ts = ts
                 fr = (latest_sample["predictions"] or {}).get("frustration") or {}
                 print(f"Processed {len(new_minutes)} new minute(s) up to {last_ts}; "
