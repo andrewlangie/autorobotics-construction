@@ -380,7 +380,6 @@ FRUSTRATION_TIERS = {1: "checkin", 2: "microbreak"}  # 3rd+ time in one High run
 # backend/frustration_rules.py (rules on the Empatica feed). When the cause is missing or
 # has no entry here, the generic COACH_MESSAGES wording is used. {name} and {minutes}
 # are filled in the same way as in COACH_MESSAGES.
-# TEAM-DECISION: Spanish cause messages are not written yet; "es" falls back to generic.
 CAUSE_MESSAGES = {
     "en": {
         "rework": {
@@ -409,7 +408,33 @@ CAUSE_MESSAGES = {
             "required_break": ["{minutes} minutes of unclear communication{name}. Please take a required break and get the instructions clarified."],
         },
     },
-    "es": {},
+    "es": {
+        "rework": {
+            "checkin": ["Repetir el trabajo es frustrante{name}. ¿Cómo estás? Respira antes del próximo intento."],
+            "microbreak": ["{minutes} minutos de retrabajo repetido{name}. Toma un descanso de dos minutos y mira la tarea con ojos nuevos."],
+            "required_break": ["{minutes} minutos de retrabajo y frustración en aumento{name}. Por favor toma un descanso obligatorio y pide a tu supervisor que revise la tarea."],
+        },
+        "schedule_pressure": {
+            "checkin": ["El cronograma está ajustado hoy{name}. ¿Cómo te sientes? Mantén la calma, una tarea a la vez."],
+            "microbreak": ["{minutes} minutos bajo presión de tiempo{name}. Toma un descanso corto; con la mente despejada se trabaja más rápido."],
+            "required_break": ["{minutes} minutos de presión de tiempo{name}. Por favor toma un descanso obligatorio e informa a tu supervisor del retraso."],
+        },
+        "equipment": {
+            "checkin": ["Los problemas con el equipo son frustrantes{name}. ¿Cómo estás? Revisa si se puede cambiar o arreglar."],
+            "microbreak": ["{minutes} minutos luchando con el equipo{name}. Toma un descanso corto y pide una herramienta de reemplazo."],
+            "required_break": ["{minutes} minutos de problemas con el equipo{name}. Por favor toma un descanso obligatorio y reporta la herramienta defectuosa."],
+        },
+        "material_shortage": {
+            "checkin": ["Esperar materiales es frustrante{name}. ¿Cómo estás? Avisa a tu supervisor qué necesitas."],
+            "microbreak": ["{minutes} minutos esperando materiales{name}. Aprovecha para un descanso corto y pide una actualización."],
+            "required_break": ["{minutes} minutos de espera y frustración{name}. Por favor toma un descanso obligatorio y reporta la falta de materiales."],
+        },
+        "poor_communication": {
+            "checkin": ["Las instrucciones poco claras son frustrantes{name}. ¿Cómo estás? Pide una aclaración antes de continuar."],
+            "microbreak": ["{minutes} minutos de confusión{name}. Toma un descanso corto y pide a tu supervisor que confirme las instrucciones."],
+            "required_break": ["{minutes} minutos de comunicación poco clara{name}. Por favor toma un descanso obligatorio y haz que aclaren las instrucciones."],
+        },
+    },
 }
 
 # Priority (higher wins) and voice tone for each alert.
@@ -599,7 +624,8 @@ def speak_edge(text: str, lang: str, tone: str, rate: int = 175) -> None:
     """Speak with a Microsoft neural voice. Raises if edge-tts is missing or offline."""
     import edge_tts
 
-    voice = EDGE_VOICES.get(lang, EDGE_VOICES["en"])[tone]
+    # COACH_VOICE_ES / COACH_VOICE_EN override the neural voice (list: python -m edge_tts --list-voices)
+    voice = os.environ.get(f"COACH_VOICE_{lang.upper()}") or EDGE_VOICES.get(lang, EDGE_VOICES["en"])[tone]
     pct = round((rate - 175) / 175 * 100)  # pyttsx3-style words/min -> edge-tts percent
     fd, path = tempfile.mkstemp(suffix=".mp3")
     os.close(fd)
@@ -611,17 +637,28 @@ def speak_edge(text: str, lang: str, tone: str, rate: int = 175) -> None:
         os.remove(path)
 
 
-def speak_isolated(text: str, rate: int = 175) -> None:
-    """Speak via a throwaway process so pyttsx3 can't get stuck after the first utterance."""
+def speak_isolated(text: str, rate: int = 175, lang: str = "en") -> None:
+    """Speak via a throwaway process so pyttsx3 can't get stuck after the first utterance.
+    For Spanish it picks an installed Spanish voice; without one, the default (English)
+    voice would read the Spanish text and mispronounce it."""
     print(f"[speaking] {text}", flush=True)
     code = (
         "import sys, pyttsx3\n"
         "e = pyttsx3.init()\n"
         "e.setProperty('rate', int(sys.argv[2]))\n"
+        "lang = sys.argv[3]\n"
+        "if lang != 'en':\n"
+        "    for v in e.getProperty('voices'):\n"
+        "        blob = (str(v.name) + ' ' + str(v.id) + ' ' + str(getattr(v, 'languages', ''))).lower()\n"
+        "        if 'spanish' in blob or 'espa' in blob or 'es-' in blob or 'es_' in blob:\n"
+        "            e.setProperty('voice', v.id)\n"
+        "            break\n"
+        "    else:\n"
+        "        print('(no Spanish offline voice installed -- Spanish will be mispronounced)', file=sys.stderr)\n"
         "e.say(sys.argv[1])\n"
         "e.runAndWait()\n"
     )
-    subprocess.run([sys.executable, "-c", code, text, str(rate)])
+    subprocess.run([sys.executable, "-c", code, text, str(rate), lang])
 
 
 def coach_speak(text, tone, lang, dry_run, engine_holder, rate=175):
@@ -648,7 +685,7 @@ def coach_speak(text, tone, lang, dry_run, engine_holder, rate=175):
         if subprocess.run(cmd + [text], capture_output=True).returncode != 0:
             subprocess.run(["say", "-r", str(rate), text])  # voice not installed
         return
-    speak_isolated(text, rate)
+    speak_isolated(text, rate, lang)
 
 
 COACH_LOG_PATH = Path(__file__).resolve().parent.parent / "voice_alert_log.csv"
@@ -792,16 +829,21 @@ def run_coach(args) -> None:
                 f"pulse={sample.get('pulse_rate')} temp={sample.get('temp')}  (quiet){note}"
             )
             continue
-        options = (
-            CAUSE_MESSAGES.get(args.lang, {}).get(ctx.get("cause"), {}).get(key)
-            or COACH_MESSAGES[args.lang][key]
-        )
-        template = random.choice(options) if args.vary else options[0]
-        text = template.format(name=name, **ctx)
         print(f"  min {minute:>3}  -> {key.upper()}{note}")
+        # --lang both (default): English first, then the same message in Spanish.
+        langs = ("en", "es") if args.lang == "both" else (args.lang,)
+        texts = {}
+        for lang in langs:
+            options = (
+                CAUSE_MESSAGES.get(lang, {}).get(ctx.get("cause"), {}).get(key)
+                or COACH_MESSAGES[lang][key]
+            )
+            template = random.choice(options) if args.vary else options[0]
+            texts[lang] = template.format(name=name, **ctx)
         with speaking():  # never talk over the Polar coach (backend/speech_lock.py)
-            coach_speak(text, COACH_ALERTS[key][1], args.lang, args.dry_run, engine_holder)
-        log_alert(sample, key, ctx, text)
+            for lang in langs:  # one lock hold, so nothing interrupts between languages
+                coach_speak(texts[lang], COACH_ALERTS[key][1], lang, args.dry_run, engine_holder)
+        log_alert(sample, key, ctx, " / ".join(texts[lang] for lang in langs))
 
 
 def main() -> None:
@@ -846,9 +888,9 @@ def main() -> None:
     )
     parser.add_argument(
         "--lang",
-        choices=["en", "es"],
-        default="en",
-        help="Coach message language (default: en)",
+        choices=["en", "es", "both"],
+        default="both",
+        help="Coach message language: en, es, or both = English then Spanish (default: both)",
     )
     parser.add_argument(
         "--worker-name",
