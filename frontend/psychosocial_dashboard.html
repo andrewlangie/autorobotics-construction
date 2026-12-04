@@ -100,7 +100,14 @@
       .detail-grid, .grid-2, .controls { grid-template-columns: 1fr; }
       .sidebar { max-height: none; }
     }
+    /* Posture risk monitor tab (Deborah) */
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab { background: var(--panel-2); color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 9px 16px; font-size: 14px; cursor: pointer; }
+    .tab.active { background: rgba(56, 189, 248, 0.16); color: #e0f2fe; border-color: rgba(56, 189, 248, 0.6); }
+    .tab .new { font-size: 10px; background: #ef4444; color: white; border-radius: 6px; padding: 1px 5px; margin-left: 6px; }
+    [hidden] { display: none !important; }
   </style>
+  <link rel="stylesheet" href="assets/posture_panel.css" />
 </head>
 <body>
   <div class="app">
@@ -116,6 +123,12 @@
       </div>
     </div>
 
+    <div class="tabs" role="tablist">
+      <button class="tab active" id="tabPsych" role="tab" data-view="psych">Psychosocial monitor</button>
+      <button class="tab" id="tabPosture" role="tab" data-view="posture">Posture risk monitor<span class="new">NEW</span></button>
+    </div>
+
+    <div id="psychView">
     <section id="polar-panel" aria-label="Polar H10 sensor">Polar sensor panel requires a frontend build: run npm ci and npm run build, then reload.</section>
 
     <section id="polar-coach-panel" aria-label="Fatigue and posture"></section>
@@ -207,6 +220,9 @@
         </div>
       </div>
     </div>
+    </div><!-- /psychView -->
+
+    <div id="postureView" hidden></div><!-- filled in by assets/posture_panel.js -->
   </div>
 
   
@@ -689,5 +705,7 @@
   <script type="module" src="./assets/polar-panel.js"></script>
   <script type="module" src="./assets/polar-coach-panel.js"></script>
   <script type="module" src="./assets/checkin-panel.js"></script>
+  <script src="./assets/polar_h10.js"></script>
+  <script src="./assets/posture_panel.js"></script>
 </body>
 </html>

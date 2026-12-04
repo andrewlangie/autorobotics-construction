@@ -1,0 +1,784 @@
+{
+  "created": "2026-10-29T02:58:11",
+  "selected_model": "Hybrid: SVM + DBR safety floor",
+  "selection_rule": "highest LOPO macro-F1; ties within 0.02 broken by sustained-High episodes caught, then fewer false alarms",
+  "sklearn_version": "1.6.1",
+  "features": [
+    "mean",
+    "median",
+    "min",
+    "max",
+    "filtered_max",
+    "sd",
+    "range",
+    "spread_iqr",
+    "slope",
+    "movement_speed",
+    "mode_level",
+    "last_angle",
+    "frac_over_20",
+    "frac_over_45",
+    "condition_with_exo"
+  ],
+  "labels": [
+    "Low",
+    "Medium",
+    "High"
+  ],
+  "window_readings": 20,
+  "stride_readings": 10,
+  "sample_rate_hz": 10,
+  "thresholds_deg": {
+    "good_max": 20.0,
+    "critical_min": 45.0
+  },
+  "high_streak_to_trigger": 3,
+  "n_windows": 260,
+  "class_counts": {
+    "Low": 144,
+    "Medium": 83,
+    "High": 33
+  },
+  "participants": [
+    1,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "results": {
+    "Baseline: always Low (majority)": {
+      "scores": {
+        "balanced_accuracy": 0.3333333333333333,
+        "macro_f1": 0.2376237623762376,
+        "accuracy": 0.5538461538461539,
+        "per_class": {
+          "Low": {
+            "precision": 0.5538461538461539,
+            "recall": 1.0,
+            "f1": 0.7128712871287128,
+            "support": 144
+          },
+          "Medium": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 83
+          },
+          "High": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 33
+          }
+        },
+        "confusion_matrix": [
+          [
+            144,
+            0,
+            0
+          ],
+          [
+            83,
+            0,
+            0
+          ],
+          [
+            33,
+            0,
+            0
+          ]
+        ]
+      },
+      "feedback": {
+        "sustained_high_episodes": 5,
+        "episodes_caught": 0,
+        "episode_recall": 0.0,
+        "alerts_fired": 0,
+        "false_alarms": 0,
+        "false_alarms_per_10_min": 0.0,
+        "feedback_on_medium": 0
+      },
+      "per_participant_accuracy": {
+        "1": 0.2777777777777778,
+        "3": 0.0,
+        "4": 0.5217391304347826,
+        "5": 0.875,
+        "6": 0.46,
+        "7": 0.7191011235955056
+      }
+    },
+    "Baseline: DBR persistence (no ML)": {
+      "scores": {
+        "balanced_accuracy": 0.644035738915257,
+        "macro_f1": 0.6401739131866941,
+        "accuracy": 0.6307692307692307,
+        "per_class": {
+          "Low": {
+            "precision": 0.7153284671532847,
+            "recall": 0.6805555555555556,
+            "f1": 0.697508896797153,
+            "support": 144
+          },
+          "Medium": {
+            "precision": 0.4606741573033708,
+            "recall": 0.4939759036144578,
+            "f1": 0.47674418604651164,
+            "support": 83
+          },
+          "High": {
+            "precision": 0.7352941176470589,
+            "recall": 0.7575757575757576,
+            "f1": 0.746268656716418,
+            "support": 33
+          }
+        },
+        "confusion_matrix": [
+          [
+            98,
+            44,
+            2
+          ],
+          [
+            35,
+            41,
+            7
+          ],
+          [
+            4,
+            4,
+            25
+          ]
+        ]
+      },
+      "feedback": {
+        "sustained_high_episodes": 5,
+        "episodes_caught": 3,
+        "episode_recall": 0.6,
+        "alerts_fired": 6,
+        "false_alarms": 0,
+        "false_alarms_per_10_min": 0.0,
+        "feedback_on_medium": 0
+      },
+      "per_participant_accuracy": {
+        "1": 0.3888888888888889,
+        "3": 0.72,
+        "4": 0.45652173913043476,
+        "5": 0.8125,
+        "6": 0.58,
+        "7": 0.7078651685393258
+      }
+    },
+    "Logistic Regression": {
+      "scores": {
+        "balanced_accuracy": 0.4953247332765405,
+        "macro_f1": 0.49785052910052907,
+        "accuracy": 0.5615384615384615,
+        "per_class": {
+          "Low": {
+            "precision": 0.6944444444444444,
+            "recall": 0.6944444444444444,
+            "f1": 0.6944444444444444,
+            "support": 144
+          },
+          "Medium": {
+            "precision": 0.38823529411764707,
+            "recall": 0.39759036144578314,
+            "f1": 0.39285714285714285,
+            "support": 83
+          },
+          "High": {
+            "precision": 0.41935483870967744,
+            "recall": 0.3939393939393939,
+            "f1": 0.40625,
+            "support": 33
+          }
+        },
+        "confusion_matrix": [
+          [
+            100,
+            40,
+            4
+          ],
+          [
+            36,
+            33,
+            14
+          ],
+          [
+            8,
+            12,
+            13
+          ]
+        ]
+      },
+      "feedback": {
+        "sustained_high_episodes": 5,
+        "episodes_caught": 0,
+        "episode_recall": 0.0,
+        "alerts_fired": 3,
+        "false_alarms": 1,
+        "false_alarms_per_10_min": 2.3076923076923075,
+        "feedback_on_medium": 0
+      },
+      "per_participant_accuracy": {
+        "1": 0.6111111111111112,
+        "3": 0.28,
+        "4": 0.5,
+        "5": 0.90625,
+        "6": 0.5,
+        "7": 0.5730337078651685
+      }
+    },
+    "Decision Tree": {
+      "scores": {
+        "balanced_accuracy": 0.5357515922274959,
+        "macro_f1": 0.5185794894477572,
+        "accuracy": 0.5192307692307693,
+        "per_class": {
+          "Low": {
+            "precision": 0.7349397590361446,
+            "recall": 0.4236111111111111,
+            "f1": 0.5374449339207048,
+            "support": 144
+          },
+          "Medium": {
+            "precision": 0.3918918918918919,
+            "recall": 0.6987951807228916,
+            "f1": 0.5021645021645021,
+            "support": 83
+          },
+          "High": {
+            "precision": 0.5517241379310345,
+            "recall": 0.48484848484848486,
+            "f1": 0.5161290322580645,
+            "support": 33
+          }
+        },
+        "confusion_matrix": [
+          [
+            61,
+            80,
+            3
+          ],
+          [
+            15,
+            58,
+            10
+          ],
+          [
+            7,
+            10,
+            16
+          ]
+        ]
+      },
+      "feedback": {
+        "sustained_high_episodes": 5,
+        "episodes_caught": 0,
+        "episode_recall": 0.0,
+        "alerts_fired": 2,
+        "false_alarms": 0,
+        "false_alarms_per_10_min": 0.0,
+        "feedback_on_medium": 0
+      },
+      "per_participant_accuracy": {
+        "1": 0.3888888888888889,
+        "3": 0.48,
+        "4": 0.4782608695652174,
+        "5": 0.90625,
+        "6": 0.64,
+        "7": 0.3707865168539326
+      }
+    },
+    "Random Forest": {
+      "scores": {
+        "balanced_accuracy": 0.5978104336538071,
+        "macro_f1": 0.6190027115570497,
+        "accuracy": 0.6461538461538462,
+        "per_class": {
+          "Low": {
+            "precision": 0.7114093959731543,
+            "recall": 0.7361111111111112,
+            "f1": 0.7235494880546075,
+            "support": 144
+          },
+          "Medium": {
+            "precision": 0.5113636363636364,
+            "recall": 0.5421686746987951,
+            "f1": 0.5263157894736842,
+            "support": 83
+          },
+          "High": {
+            "precision": 0.7391304347826086,
+            "recall": 0.5151515151515151,
+            "f1": 0.6071428571428571,
+            "support": 33
+          }
+        },
+        "confusion_matrix": [
+          [
+            106,
+            36,
+            2
+          ],
+          [
+            34,
+            45,
+            4
+          ],
+          [
+            9,
+            7,
+            17
+          ]
+        ]
+      },
+      "feedback": {
+        "sustained_high_episodes": 5,
+        "episodes_caught": 3,
+        "episode_recall": 0.6,
+        "alerts_fired": 4,
+        "false_alarms": 0,
+        "false_alarms_per_10_min": 0.0,
+        "feedback_on_medium": 0
+      },
+      "per_participant_accuracy": {
+        "1": 0.5,
+        "3": 0.4,
+        "4": 0.6304347826086957,
+        "5": 0.9375,
+        "6": 0.68,
+        "7": 0.6292134831460674
+      }
+    },
+    "K-Nearest Neighbors": {
+      "scores": {
+        "balanced_accuracy": 0.5649644030668127,
+        "macro_f1": 0.5799542094229283,
+        "accuracy": 0.6461538461538462,
+        "per_class": {
+          "Low": {
+            "precision": 0.69375,
+            "recall": 0.7708333333333334,
+            "f1": 0.7302631578947368,
+            "support": 144
+          },
+          "Medium": {
+            "precision": 0.5789473684210527,
+            "recall": 0.5301204819277109,
+            "f1": 0.5534591194968553,
+            "support": 83
+          },
+          "High": {
+            "precision": 0.5416666666666666,
+            "recall": 0.3939393939393939,
+            "f1": 0.45614035087719296,
+            "support": 33
+          }
+        },
+        "confusion_matrix": [
+          [
+            111,
+            26,
+            7
+          ],
+          [
+            35,
+            44,
+            4
+          ],
+          [
+            14,
+            6,
+            13
+          ]
+        ]
+      },
+      "feedback": {
+        "sustained_high_episodes": 5,
+        "episodes_caught": 0,
+        "episode_recall": 0.0,
+        "alerts_fired": 3,
+        "false_alarms": 1,
+        "false_alarms_per_10_min": 2.3076923076923075,
+        "feedback_on_medium": 0
+      },
+      "per_participant_accuracy": {
+        "1": 0.5555555555555556,
+        "3": 0.32,
+        "4": 0.5217391304347826,
+        "5": 0.875,
+        "6": 0.7,
+        "7": 0.7078651685393258
+      }
+    },
+    "SVM (RBF kernel)": {
+      "scores": {
+        "balanced_accuracy": 0.6192243722364205,
+        "macro_f1": 0.6291359285396376,
+        "accuracy": 0.6692307692307692,
+        "per_class": {
+          "Low": {
+            "precision": 0.7703703703703704,
+            "recall": 0.7222222222222222,
+            "f1": 0.7455197132616488,
+            "support": 144
+          },
+          "Medium": {
+            "precision": 0.54,
+            "recall": 0.6506024096385542,
+            "f1": 0.5901639344262295,
+            "support": 83
+          },
+          "High": {
+            "precision": 0.64,
+            "recall": 0.48484848484848486,
+            "f1": 0.5517241379310345,
+            "support": 33
+          }
+        },
+        "confusion_matrix": [
+          [
+            104,
+            37,
+            3
+          ],
+          [
+            23,
+            54,
+            6
+          ],
+          [
+            8,
+            9,
+            16
+          ]
+        ]
+      },
+      "feedback": {
+        "sustained_high_episodes": 5,
+        "episodes_caught": 2,
+        "episode_recall": 0.4,
+        "alerts_fired": 4,
+        "false_alarms": 0,
+        "false_alarms_per_10_min": 0.0,
+        "feedback_on_medium": 0
+      },
+      "per_participant_accuracy": {
+        "1": 0.5555555555555556,
+        "3": 0.4,
+        "4": 0.5869565217391305,
+        "5": 0.875,
+        "6": 0.6,
+        "7": 0.7752808988764045
+      }
+    },
+    "Neural Network (MLP)": {
+      "scores": {
+        "balanced_accuracy": 0.4912757088961908,
+        "macro_f1": 0.48750639819700176,
+        "accuracy": 0.5423076923076923,
+        "per_class": {
+          "Low": {
+            "precision": 0.6692307692307692,
+            "recall": 0.6041666666666666,
+            "f1": 0.635036496350365,
+            "support": 144
+          },
+          "Medium": {
+            "precision": 0.4375,
+            "recall": 0.5060240963855421,
+            "f1": 0.4692737430167598,
+            "support": 83
+          },
+          "High": {
+            "precision": 0.35294117647058826,
+            "recall": 0.36363636363636365,
+            "f1": 0.3582089552238806,
+            "support": 33
+          }
+        },
+        "confusion_matrix": [
+          [
+            87,
+            42,
+            15
+          ],
+          [
+            34,
+            42,
+            7
+          ],
+          [
+            9,
+            12,
+            12
+          ]
+        ]
+      },
+      "feedback": {
+        "sustained_high_episodes": 5,
+        "episodes_caught": 0,
+        "episode_recall": 0.0,
+        "alerts_fired": 5,
+        "false_alarms": 3,
+        "false_alarms_per_10_min": 6.9230769230769225,
+        "feedback_on_medium": 0
+      },
+      "per_participant_accuracy": {
+        "1": 0.5555555555555556,
+        "3": 0.28,
+        "4": 0.4782608695652174,
+        "5": 0.90625,
+        "6": 0.6,
+        "7": 0.48314606741573035
+      }
+    },
+    "Gradient Boosting": {
+      "scores": {
+        "balanced_accuracy": 0.538502494827796,
+        "macro_f1": 0.5507246376811594,
+        "accuracy": 0.5807692307692308,
+        "per_class": {
+          "Low": {
+            "precision": 0.6818181818181818,
+            "recall": 0.625,
+            "f1": 0.6521739130434783,
+            "support": 144
+          },
+          "Medium": {
+            "precision": 0.44761904761904764,
+            "recall": 0.5662650602409639,
+            "f1": 0.5,
+            "support": 83
+          },
+          "High": {
+            "precision": 0.6086956521739131,
+            "recall": 0.42424242424242425,
+            "f1": 0.5,
+            "support": 33
+          }
+        },
+        "confusion_matrix": [
+          [
+            90,
+            48,
+            6
+          ],
+          [
+            33,
+            47,
+            3
+          ],
+          [
+            9,
+            10,
+            14
+          ]
+        ]
+      },
+      "feedback": {
+        "sustained_high_episodes": 5,
+        "episodes_caught": 0,
+        "episode_recall": 0.0,
+        "alerts_fired": 2,
+        "false_alarms": 0,
+        "false_alarms_per_10_min": 0.0,
+        "feedback_on_medium": 0
+      },
+      "per_participant_accuracy": {
+        "1": 0.4444444444444444,
+        "3": 0.32,
+        "4": 0.5434782608695652,
+        "5": 0.6875,
+        "6": 0.66,
+        "7": 0.6179775280898876
+      }
+    },
+    "Ensemble (LogReg + RF + SVM + GB vote)": {
+      "scores": {
+        "balanced_accuracy": 0.5738382824226198,
+        "macro_f1": 0.5959949835898296,
+        "accuracy": 0.6423076923076924,
+        "per_class": {
+          "Low": {
+            "precision": 0.7133333333333334,
+            "recall": 0.7430555555555556,
+            "f1": 0.7278911564625851,
+            "support": 144
+          },
+          "Medium": {
+            "precision": 0.5111111111111111,
+            "recall": 0.5542168674698795,
+            "f1": 0.5317919075144508,
+            "support": 83
+          },
+          "High": {
+            "precision": 0.7,
+            "recall": 0.42424242424242425,
+            "f1": 0.5283018867924528,
+            "support": 33
+          }
+        },
+        "confusion_matrix": [
+          [
+            107,
+            34,
+            3
+          ],
+          [
+            34,
+            46,
+            3
+          ],
+          [
+            9,
+            10,
+            14
+          ]
+        ]
+      },
+      "feedback": {
+        "sustained_high_episodes": 5,
+        "episodes_caught": 0,
+        "episode_recall": 0.0,
+        "alerts_fired": 2,
+        "false_alarms": 0,
+        "false_alarms_per_10_min": 0.0,
+        "feedback_on_medium": 0
+      },
+      "per_participant_accuracy": {
+        "1": 0.5,
+        "3": 0.36,
+        "4": 0.6086956521739131,
+        "5": 0.875,
+        "6": 0.66,
+        "7": 0.6741573033707865
+      }
+    },
+    "Hybrid: Random Forest + DBR safety floor": {
+      "scores": {
+        "balanced_accuracy": 0.620469250740335,
+        "macro_f1": 0.6008481765195736,
+        "accuracy": 0.5576923076923077,
+        "per_class": {
+          "Low": {
+            "precision": 0.7282608695652174,
+            "recall": 0.4652777777777778,
+            "f1": 0.5677966101694916,
+            "support": 144
+          },
+          "Medium": {
+            "precision": 0.39552238805970147,
+            "recall": 0.6385542168674698,
+            "f1": 0.48847926267281105,
+            "support": 83
+          },
+          "High": {
+            "precision": 0.7352941176470589,
+            "recall": 0.7575757575757576,
+            "f1": 0.746268656716418,
+            "support": 33
+          }
+        },
+        "confusion_matrix": [
+          [
+            67,
+            75,
+            2
+          ],
+          [
+            23,
+            53,
+            7
+          ],
+          [
+            2,
+            6,
+            25
+          ]
+        ]
+      },
+      "feedback": {
+        "sustained_high_episodes": 5,
+        "episodes_caught": 3,
+        "episode_recall": 0.6,
+        "alerts_fired": 6,
+        "false_alarms": 0,
+        "false_alarms_per_10_min": 0.0,
+        "feedback_on_medium": 0
+      },
+      "per_participant_accuracy": {
+        "1": 0.3888888888888889,
+        "3": 0.72,
+        "4": 0.5,
+        "5": 0.8125,
+        "6": 0.52,
+        "7": 0.5056179775280899
+      }
+    },
+    "Hybrid: SVM + DBR safety floor": {
+      "scores": {
+        "balanced_accuracy": 0.6675743377550606,
+        "macro_f1": 0.6345650634677941,
+        "accuracy": 0.6076923076923076,
+        "per_class": {
+          "Low": {
+            "precision": 0.8333333333333334,
+            "recall": 0.4861111111111111,
+            "f1": 0.6140350877192983,
+            "support": 144
+          },
+          "Medium": {
+            "precision": 0.45,
+            "recall": 0.7590361445783133,
+            "f1": 0.5650224215246636,
+            "support": 83
+          },
+          "High": {
+            "precision": 0.6944444444444444,
+            "recall": 0.7575757575757576,
+            "f1": 0.7246376811594203,
+            "support": 33
+          }
+        },
+        "confusion_matrix": [
+          [
+            70,
+            71,
+            3
+          ],
+          [
+            12,
+            63,
+            8
+          ],
+          [
+            2,
+            6,
+            25
+          ]
+        ]
+      },
+      "feedback": {
+        "sustained_high_episodes": 5,
+        "episodes_caught": 3,
+        "episode_recall": 0.6,
+        "alerts_fired": 6,
+        "false_alarms": 0,
+        "false_alarms_per_10_min": 0.0,
+        "feedback_on_medium": 0
+      },
+      "per_participant_accuracy": {
+        "1": 0.4444444444444444,
+        "3": 0.72,
+        "4": 0.5,
+        "5": 0.8125,
+        "6": 0.5,
+        "7": 0.651685393258427
+      }
+    }
+  }
+}
