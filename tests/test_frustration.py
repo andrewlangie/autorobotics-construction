@@ -343,12 +343,41 @@ class CoachRunTests(unittest.TestCase):
         self.assertIn("repeated rework", text)                         # min 23, rework micro-break
         self.assertIn("escalate the material shortage", text)          # min 26, required break
 
-    def test_spanish_falls_back_to_generic_wording(self):
+    def test_spanish_only_uses_spanish_cause_wording(self):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             sbl.run_coach(self.args(lang="es"))
-        self.assertNotIn("Redoing work", out.getvalue())
-        self.assertIn("[speaking", out.getvalue())
+        text = out.getvalue()
+        self.assertNotIn("Redoing work", text)
+        self.assertIn("Repetir el trabajo es frustrante", text)
+
+    def test_both_languages_speak_english_then_spanish(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            sbl.run_coach(self.args(lang="both"))
+        spoken = [line for line in out.getvalue().splitlines() if line.startswith("[speaking")]
+        english = next(i for i, l in enumerate(spoken) if "Redoing work is frustrating" in l)
+        self.assertIn("Repetir el trabajo es frustrante", spoken[english + 1])   # right after
+        self.assertEqual(spoken[english].split("]")[0], spoken[english + 1].split("]")[0])  # same tone
+
+    def test_english_only_stays_english(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            sbl.run_coach(self.args(lang="en"))
+        self.assertNotIn("Repetir el trabajo", out.getvalue())
+
+    def test_every_cause_has_spanish_wording(self):
+        for cause in fr.CAUSES:
+            for tier in sbl.FRUSTRATION_ALERTS:
+                self.assertTrue(sbl.CAUSE_MESSAGES["es"][cause][tier])
+
+    def test_spanish_voice_is_used_for_the_second_message(self):
+        calls = []
+        with mock.patch.object(sbl, "coach_speak", side_effect=lambda t, tone, lang, *a: calls.append(lang)), \
+             contextlib.redirect_stdout(io.StringIO()):
+            sbl.run_coach(self.args(lang="both"))
+        self.assertEqual(calls[:2], ["en", "es"])
+        self.assertEqual(calls.count("en"), calls.count("es"))
 
     def test_log_has_cause_column(self):
         with contextlib.redirect_stdout(io.StringIO()):
