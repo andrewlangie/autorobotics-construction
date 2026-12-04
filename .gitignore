@@ -16,3 +16,6 @@ biomarker_data/
 
 # closed-loop check-in answers (personal data)
 live_output/
+
+# posture risk monitor feedback log (Deborah)
+posture_feedback_log.csv

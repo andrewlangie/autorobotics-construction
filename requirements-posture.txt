@@ -1,0 +1,9 @@
+# Posture risk monitor (Deborah's posture/ package): python -m pip install -r requirements-posture.txt
+numpy
+pandas
+scikit-learn>=1.3,<1.11   # 1.11 removes SVC(probability=True), which the posture model uses
+joblib
+openpyxl                  # reads posture_cleaned.xlsx (replay + training)
+matplotlib                # charts written by python -m posture.train
+tabulate
+pytest
