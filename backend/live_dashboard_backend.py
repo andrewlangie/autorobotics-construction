@@ -26,6 +26,10 @@ class LiveDashboardBridge:
         self.session_alerts = {'Frustration': [], 'Mental Demand': []}
         self.latest_sample: dict[str, Any] | None = None
         self.last_signature = None
+        # /history on the poller gives every minute; fall back to /latest-only if it's missing
+        self.history_url = live_url.rsplit('/', 1)[0] + '/history'
+        self.last_minute_time = None
+        self.on_sample = None  # optional callback(payload) per new minute, e.g. closed-loop check-ins
         self.status = {
             'connected': False,
             'message': 'Waiting for live stream.',
@@ -55,6 +59,18 @@ class LiveDashboardBridge:
         req = Request(self.live_url, headers={'Cache-Control': 'no-cache'})
         with urlopen(req, timeout=4) as resp:
             return json.loads(resp.read().decode('utf-8'))
+
+    def _fetch_history(self, since):
+        """New minute samples from the poller's /history, oldest first; None if unavailable."""
+        from urllib.parse import quote
+        url = self.history_url + (f'?since={quote(since)}' if since else '')
+        try:
+            req = Request(url, headers={'Cache-Control': 'no-cache'})
+            with urlopen(req, timeout=4) as resp:
+                items = json.loads(resp.read().decode('utf-8'))
+            return items if isinstance(items, list) else None
+        except Exception:
+            return None
 
     def poll_once(self):
         now_iso = datetime.now().isoformat(timespec='seconds')
@@ -107,9 +123,25 @@ class LiveDashboardBridge:
                 self.raw_history.clear()
                 self.session_records = {'Frustration': [], 'Mental Demand': []}
                 self.session_alerts = {'Frustration': [], 'Mental Demand': []}
+                self.last_minute_time = None
 
             self.last_signature = signature
-            self._append_live_sample(payload)
+            since = self.last_minute_time
+
+        # Prefer every minute since the last one we drew (outside the lock: network call)
+        minutes = self._fetch_history(since)
+        with self.lock:
+            if minutes is None:
+                self._append_live_sample(payload)  # old poller without /history
+                return
+            for sample in minutes:
+                t = sample.get('eda_time')
+                if not t or (self.last_minute_time and t <= self.last_minute_time):
+                    continue
+                if (sample.get('participant_id') or 'LIVE') != participant_id:
+                    continue
+                self._append_live_sample(sample)
+                self.last_minute_time = t
 
     def _append_live_sample(self, payload: dict[str, Any]):
         sample_time = payload.get('eda_time') or payload.get('temp_time') or payload.get('pulse_time') or payload.get('updated_at')
@@ -144,6 +176,12 @@ class LiveDashboardBridge:
 
         for task_type in ('Frustration', 'Mental Demand'):
             self._maybe_add_alert(task_type)
+
+        if self.on_sample:
+            try:
+                self.on_sample(payload)
+            except Exception as exc:  # a check-in problem must never break the live dashboard
+                print('on_sample failed:', exc)
 
     def _build_record(self, payload: dict[str, Any], point: dict[str, Any], task_type: str) -> dict[str, Any]:
         idx = len(self.session_records[task_type])

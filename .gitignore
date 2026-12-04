@@ -13,3 +13,6 @@ biomarker_data/
 .env.*
 *.pem
 *.key
+
+# closed-loop check-in answers (personal data)
+live_output/
