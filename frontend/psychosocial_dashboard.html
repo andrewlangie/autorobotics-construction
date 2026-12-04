@@ -707,5 +707,18 @@
   <script type="module" src="./assets/checkin-panel.js"></script>
   <script src="./assets/polar_h10.js"></script>
   <script src="./assets/posture_panel.js"></script>
+  <script>
+    // Hide the "NEW" badge on the posture tab once it has been opened (remembered per browser).
+    (function () {
+      const KEY = 'postureTabSeen';
+      const tab = document.getElementById('tabPosture');
+      const badge = tab && tab.querySelector('.new');
+      if (!badge) return;
+      const hide = () => { badge.hidden = true; try { localStorage.setItem(KEY, '1'); } catch (e) {} };
+      try { if (localStorage.getItem(KEY)) badge.hidden = true; } catch (e) {}
+      tab.addEventListener('click', hide);
+      if (location.hash === '#posture') hide();
+    })();
+  </script>
 </body>
 </html>
